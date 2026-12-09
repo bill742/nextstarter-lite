@@ -61,59 +61,80 @@ test.describe("Pro page", () => {
   }) => {
     await page.goto("/pro");
 
+    // Every screenshot, by the section it backs. The Dashboard section holds
+    // two: the app shell and the admin panel.
     const screenshots = [
-      {
-        alt: /Projects page of the Pro dashboard/,
-        section: "#database",
-      },
+      { alt: /Sign in to NextStarter/, section: "#authentication" },
+      { alt: /Projects page of the Pro dashboard/, section: "#database" },
+      { alt: /Billing page of the Pro dashboard/, section: "#payments" },
       {
         alt: /Getting started page inside the Pro dashboard/,
         section: "#dashboard",
       },
+      { alt: /admin Overview page/, section: "#dashboard" },
       {
-        alt: /header with the Arabic locale selected/,
+        alt: /header in (light|dark) mode with the Arabic locale selected/,
         section: "#internationalization",
       },
     ];
 
+    await expect(page.locator("#included figure")).toHaveCount(
+      screenshots.length
+    );
+
     for (const { alt, section } of screenshots) {
-      const figure = page.locator(section).locator("figure");
-      await expect(figure).toHaveCount(1);
-
-      const image = figure.getByRole("img", { name: alt });
+      const image = page.locator(section).getByRole("img", { name: alt });
       await expect(image).toBeVisible();
+      const figure = page
+        .locator(section)
+        .locator("figure")
+        .filter({ has: page.getByRole("img", { name: alt }) });
 
-      // Ask for the optimized URL ourselves rather than waiting on the
-      // browser's own fetch of it.
-      //
-      // Polling naturalWidth here was racy. These images are the only
-      // /_next/image traffic in the suite, so the first request for one always
-      // lands on a cold optimizer, and when the whole project runs in one
-      // worker that request intermittently gets no response at all — the
-      // request goes out, nothing comes back, and no `requestfailed` fires
-      // either, so naturalWidth sits at 0 until the poll gives up. It survives
-      // retries because the browser never re-issues an image request it has
-      // already abandoned. Putting a proxy in front of the server, or enabling
-      // tracing, makes it disappear, and curl against the same optimizer never
-      // reproduces it at any width, order, or cache state — so it is a
-      // connection-level race between the browser and `next start`, not
-      // something the page or the optimizer gets wrong.
-      //
-      // A direct request tests the thing this case actually cares about, and
-      // tests it more thoroughly: the path resolves, the optimizer answers,
-      // and real image bytes come back.
-      const src = await image.getAttribute("src");
-      expect(src, "next/image should render a src").toBeTruthy();
-
-      const optimized = await page.request.get(new URL(src!, page.url()).href);
-      // A path that points at nothing comes back 400 from the optimizer rather
-      // than 404 — it rejects the source URL before it ever reads a file.
+      // Each figure holds a light and a dark capture; only one is exposed to
+      // assistive technology at a time, but both have to be served.
+      const sources = await figure
+        .locator("img")
+        .evaluateAll((imgs) => imgs.map((img) => img.getAttribute("src")));
       expect(
-        optimized.status(),
-        `${section} screenshot should be served, not rejected`
-      ).toBe(200);
-      expect(optimized.headers()["content-type"]).toMatch(/^image\//);
-      expect((await optimized.body()).byteLength).toBeGreaterThan(0);
+        sources,
+        `${section} should have a light and a dark capture`
+      ).toHaveLength(2);
+
+      for (const src of sources) {
+        // Ask for the optimized URL ourselves rather than waiting on the
+        // browser's own fetch of it.
+        //
+        // Polling naturalWidth here was racy. These images are the only
+        // /_next/image traffic in the suite, so the first request for one
+        // always lands on a cold optimizer, and when the whole project runs in
+        // one worker that request intermittently gets no response at all — the
+        // request goes out, nothing comes back, and no `requestfailed` fires
+        // either, so naturalWidth sits at 0 until the poll gives up. It
+        // survives retries because the browser never re-issues an image
+        // request it has already abandoned. Putting a proxy in front of the
+        // server, or enabling tracing, makes it disappear, and curl against
+        // the same optimizer never reproduces it at any width, order, or cache
+        // state — so it is a connection-level race between the browser and
+        // `next start`, not something the page or the optimizer gets wrong.
+        //
+        // A direct request tests the thing this case actually cares about, and
+        // tests it more thoroughly: the path resolves, the optimizer answers,
+        // and real image bytes come back.
+        expect(src, "next/image should render a src").toBeTruthy();
+
+        const optimized = await page.request.get(
+          new URL(src!, page.url()).href
+        );
+        // A path that points at nothing comes back 400 from the optimizer
+        // rather than 404 — it rejects the source URL before it ever reads a
+        // file.
+        expect(
+          optimized.status(),
+          `${section} screenshot ${src} should be served, not rejected`
+        ).toBe(200);
+        expect(optimized.headers()["content-type"]).toMatch(/^image\//);
+        expect((await optimized.body()).byteLength).toBeGreaterThan(0);
+      }
 
       // The caption is a separate line of copy, not a repeat of the alt text:
       // a screen reader announces both.
@@ -121,6 +142,32 @@ test.describe("Pro page", () => {
       await expect(caption).toBeVisible();
       await expect(caption).not.toBeEmpty();
     }
+  });
+
+  test("Verify the screenshot switch flips between light and dark", async ({
+    page,
+  }) => {
+    await page.goto("/pro");
+
+    const section = page.locator("#payments");
+    const light = section.getByRole("button", { name: "Show light mode" });
+    const dark = section.getByRole("button", { name: "Show dark mode" });
+
+    await dark.click();
+    await expect(dark).toHaveAttribute("aria-pressed", "true");
+    await expect(light).toHaveAttribute("aria-pressed", "false");
+    await expect(
+      section.getByRole("img", { name: /Billing page .* in dark mode/ })
+    ).toBeVisible();
+
+    await light.click();
+    await expect(light).toHaveAttribute("aria-pressed", "true");
+    await expect(
+      section.getByRole("img", { name: /Billing page .* in light mode/ })
+    ).toBeVisible();
+    // The capture it replaced is hidden from assistive technology, so only
+    // one image is announced.
+    await expect(section.getByRole("img")).toHaveCount(1);
   });
 
   test("Verify the FAQ expands and its answers ship in the DOM", async ({

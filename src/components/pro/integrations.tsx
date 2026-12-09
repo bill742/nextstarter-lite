@@ -1,4 +1,15 @@
 import Screenshot from "./screenshot";
+import ThemedScreenshot, { type ScreenshotVariant } from "./themed-screenshot";
+
+/**
+ * A screenshot backing one integration's claim. `dark` is required; `light`
+ * is optional, and when present the frame gets a light/dark switch.
+ */
+type IntegrationScreenshot = {
+  caption: string;
+  dark: ScreenshotVariant;
+  light?: ScreenshotVariant;
+};
 
 /**
  * One integration, rendered as its own subsection.
@@ -14,13 +25,7 @@ type Integration = {
    * cannot take on faith carry one — the ones where "it's wired up" and "it's
    * installed" look identical in prose.
    */
-  screenshot?: {
-    alt: string;
-    caption: string;
-    height: number;
-    src: string;
-    width: number;
-  };
+  screenshots?: IntegrationScreenshot[];
   title: string;
 };
 
@@ -31,6 +36,24 @@ const integrations: Integration[] = [
       "Because it's env-gated like everything else, the app still builds and runs with no Clerk keys at all — the protected areas simply show a “not configured” notice until you add them.",
     ],
     id: "authentication",
+    screenshots: [
+      {
+        caption:
+          "The Clerk sign-in card, themed to match the starter. Flip the switch to see it in the other colour mode.",
+        dark: {
+          alt: "The \u201cSign in to NextStarter\u201d card in dark mode: Apple, Facebook, and Google sign-in buttons, an email address field, an orange Continue button, and a \u201cDon\u2019t have an account? Sign up\u201d link above \u201cSecured by Clerk\u201d.",
+          height: 761,
+          src: "/screenshots/pro-sign-in-dark.png",
+          width: 700,
+        },
+        light: {
+          alt: "The \u201cSign in to NextStarter\u201d card in light mode: Apple, Facebook, and Google sign-in buttons, an email address field, an orange Continue button, and a \u201cDon\u2019t have an account? Sign up\u201d link above \u201cSecured by Clerk\u201d.",
+          height: 764,
+          src: "/screenshots/pro-sign-in-light.png",
+          width: 700,
+        },
+      },
+    ],
     title: "Authentication with Clerk",
   },
   {
@@ -39,14 +62,24 @@ const integrations: Integration[] = [
       "That example is the piece most starters skip. It's the difference between “a database is installed” and “here is how this codebase expects you to read and write data safely.”",
     ],
     id: "database",
-    screenshot: {
-      alt: "The Projects page of the Pro dashboard in dark mode, showing a form with Title and Description fields and an Add project button, under the line \u201cA Prisma + PostgreSQL CRUD example. Projects are scoped to your account.\u201d",
-      caption:
-        "The CRUD example in the dashboard. Records are scoped to the signed-in user, so the ownership checks ship as working code rather than a note in the README.",
-      height: 1004,
-      src: "/screenshots/pro-projects-crud.png",
-      width: 2892,
-    },
+    screenshots: [
+      {
+        caption:
+          "The CRUD example in the dashboard. Records are scoped to the signed-in user, so the ownership checks ship as working code rather than a note in the README.",
+        dark: {
+          alt: "The Projects page of the Pro dashboard in dark mode, under the line \u201cA Prisma + PostgreSQL CRUD example. Projects are scoped to your account.\u201d A form with Title and Description fields and an Add project button sits above two saved projects, each marked Active with Archive and Delete buttons.",
+          height: 1472,
+          src: "/screenshots/pro-projects-crud-dark.png",
+          width: 3212,
+        },
+        light: {
+          alt: "The Projects page of the Pro dashboard in light mode, under the line \u201cA Prisma + PostgreSQL CRUD example. Projects are scoped to your account.\u201d A form with Title and Description fields and an Add project button sits above two saved projects, each marked Active with Archive and Delete buttons.",
+          height: 1478,
+          src: "/screenshots/pro-projects-crud-light.png",
+          width: 3218,
+        },
+      },
+    ],
     title: "Database with Prisma and PostgreSQL",
   },
   {
@@ -55,6 +88,24 @@ const integrations: Integration[] = [
       "Subscription state is readable from your server components, so gating a feature behind a paid plan is a check, not a rebuild. Test-mode keys work throughout, and with no keys set the billing surfaces stay dormant rather than erroring.",
     ],
     id: "payments",
+    screenshots: [
+      {
+        caption:
+          "The billing page every signed-in user gets: the current plan, the upgrade path, and Stripe Checkout behind the button.",
+        dark: {
+          alt: "The Billing page of the Pro dashboard in dark mode, reading \u201cYou\u2019re currently on the free plan\u201d, with a Free plan card marked Current plan at $0 forever beside a Pro plan card at $12 per month with an Upgrade to Pro button.",
+          height: 1364,
+          src: "/screenshots/pro-billing-dark.png",
+          width: 2536,
+        },
+        light: {
+          alt: "The Billing page of the Pro dashboard in light mode, reading \u201cYou\u2019re currently on the free plan\u201d, with a Free plan card marked Current plan at $0 forever beside a Pro plan card at $12 per month with an Upgrade to Pro button.",
+          height: 1284,
+          src: "/screenshots/pro-billing-light.png",
+          width: 2532,
+        },
+      },
+    ],
     title: "Payments and subscriptions with Stripe",
   },
   {
@@ -71,14 +122,40 @@ const integrations: Integration[] = [
       "On top of that sits an admin panel with metrics and a searchable user table, so you have an operator's view of your own product from day one instead of querying the database by hand when a customer emails you.",
     ],
     id: "dashboard",
-    screenshot: {
-      alt: "The Getting started page inside the Pro dashboard, in dark mode: a sidebar listing Dashboard, Projects, Billing, Getting Started, Profile, Waitlist, and Admin, beside four cards \u2014 Authentication (Clerk), Database (Prisma + PostgreSQL), Email (Resend), and Billing (Stripe) \u2014 each marked Configured with a green check.",
-      caption:
-        "The app shell, showing the onboarding page it ships with: which env-gated integrations are switched on, read from the environment rather than from a checklist you maintain by hand.",
-      height: 1210,
-      src: "/screenshots/pro-dashboard-getting-started.png",
-      width: 2670,
-    },
+    screenshots: [
+      {
+        caption:
+          "The app shell, showing the onboarding page it ships with: which env-gated integrations are switched on, read from the environment rather than from a checklist you maintain by hand.",
+        dark: {
+          alt: "The Getting started page inside the Pro dashboard, in dark mode, reading \u201c4 of 4 optional integrations configured.\u201d A sidebar listing Dashboard, Projects, Billing, Getting Started, Profile, Waitlist, and Admin sits beside four cards \u2014 Authentication (Clerk), Database (Prisma + PostgreSQL), Email (Resend), and Billing (Stripe) \u2014 each marked Configured with a check.",
+          height: 1190,
+          src: "/screenshots/pro-dashboard-getting-started-dark.png",
+          width: 3220,
+        },
+        light: {
+          alt: "The Getting started page inside the Pro dashboard, in light mode, reading \u201c4 of 4 optional integrations configured.\u201d A sidebar listing Dashboard, Projects, Billing, Getting Started, Profile, Waitlist, and Admin sits beside four cards \u2014 Authentication (Clerk), Database (Prisma + PostgreSQL), Email (Resend), and Billing (Stripe) \u2014 each marked Configured with a check.",
+          height: 1182,
+          src: "/screenshots/pro-dashboard-getting-started-light.png",
+          width: 3230,
+        },
+      },
+      {
+        caption:
+          "The admin panel: headline metrics for users, signups, subscribers, and the waitlist, above a user table you can search and filter by plan.",
+        dark: {
+          alt: "The admin Overview page in dark mode: four metric cards \u2014 Total users, New signups in the last 30 days, Active subscribers, and Waitlist signups \u2014 above a Users table with a search field, a plan filter, and columns for user, email, join date, and plan.",
+          height: 1538,
+          src: "/screenshots/pro-admin-users-dark.png",
+          width: 2508,
+        },
+        light: {
+          alt: "The admin Overview page in light mode: four metric cards \u2014 Total users, New signups in the last 30 days, Active subscribers, and Waitlist signups \u2014 above a Users table with a search field, a plan filter, and columns for user, email, join date, and plan.",
+          height: 1594,
+          src: "/screenshots/pro-admin-users-light.png",
+          width: 2516,
+        },
+      },
+    ],
     title: "Dashboard app shell and admin panel",
   },
   {
@@ -95,14 +172,24 @@ const integrations: Integration[] = [
       "Here the RTL layout is built and tested, routing is locale-aware, and hreflang metadata is emitted for every page so search engines understand which language they're looking at. Adding a fourth language is a message file, not a refactor.",
     ],
     id: "internationalization",
-    screenshot: {
-      alt: "The site header with the Arabic locale selected and the layout mirrored: the NextStarter logo sits at the right edge with the navigation running right to left beside it, while the account avatar, language switcher, and theme toggle move to the left edge.",
-      caption:
-        "The header in Arabic. Logo and navigation move to the right and the controls to the left \u2014 driven by the layout's own direction, not by a stylesheet override.",
-      height: 136,
-      src: "/screenshots/pro-rtl-header.png",
-      width: 2498,
-    },
+    screenshots: [
+      {
+        caption:
+          "The header in Arabic. Logo and navigation move to the right and the controls to the left \u2014 driven by the layout's own direction, not by a stylesheet override.",
+        dark: {
+          alt: "The site header in dark mode with the Arabic locale selected and the layout mirrored: the NextStarter logo sits at the right edge with the navigation running right to left beside it, while the Dashboard link, account avatar, language switcher, and theme toggle move to the left edge.",
+          height: 136,
+          src: "/screenshots/pro-rtl-header-dark.png",
+          width: 2498,
+        },
+        light: {
+          alt: "The site header in light mode with the Arabic locale selected and the layout mirrored: the NextStarter logo sits at the right edge with the navigation running right to left beside it, while the Dashboard link, account avatar, language switcher, and theme toggle move to the left edge.",
+          height: 124,
+          src: "/screenshots/pro-rtl-header-light.png",
+          width: 2484,
+        },
+      },
+    ],
     title: "Internationalization with RTL support",
   },
   {
@@ -180,8 +267,17 @@ const Integrations = () => {
                     {paragraph}
                   </p>
                 ))}
-                {integration.screenshot && (
-                  <Screenshot {...integration.screenshot} />
+                {integration.screenshots?.map(({ caption, dark, light }) =>
+                  light ? (
+                    <ThemedScreenshot
+                      key={dark.src}
+                      caption={caption}
+                      dark={dark}
+                      light={light}
+                    />
+                  ) : (
+                    <Screenshot key={dark.src} caption={caption} {...dark} />
+                  )
                 )}
               </section>
             ))}
