@@ -31,6 +31,14 @@ const integrations: Integration[] = [
       "Because it's env-gated like everything else, the app still builds and runs with no Clerk keys at all — the protected areas simply show a “not configured” notice until you add them.",
     ],
     id: "authentication",
+    screenshot: {
+      alt: "The Projects page of the Pro dashboard in dark mode, showing a form with Title and Description fields and an Add project button, under the line \u201cA Prisma + PostgreSQL CRUD example. Projects are scoped to your account.\u201d",
+      caption:
+        "The sign in component provided by Clerk in both light and dark modes.",
+      height: 700,
+      src: "/screenshots/pro-sign-in-dark.png",
+      width: 764,
+    },
     title: "Authentication with Clerk",
   },
   {
