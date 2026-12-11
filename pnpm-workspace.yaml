@@ -6,14 +6,23 @@
 # pnpm 10.x equivalent. Both are listed so the template installs cleanly
 # regardless of which pnpm version the user has. The unused key is ignored.
 #
+# core-js (pulled in by posthog-js) has a postinstall script that only prints a
+# funding banner. It is denied outright rather than approved: pnpm 10+ fails
+# the install with ERR_PNPM_IGNORED_BUILDS for any build script nobody has
+# ruled on, and a denial is a ruling. `allowBuilds: false` is the pnpm 11+
+# form; `ignoredBuiltDependencies` is the pnpm 10.x one.
+#
 # This file only matters to people who install this starter with pnpm.
 # create-nextstarter removes it when a new project chooses npm, bun, or yarn.
 allowBuilds:
   sharp: true
   unrs-resolver: true
+  core-js: false
 onlyBuiltDependencies:
   - sharp
   - unrs-resolver
+ignoredBuiltDependencies:
+  - core-js
 
 # Supply-chain hardening for pnpm installs.
 #
