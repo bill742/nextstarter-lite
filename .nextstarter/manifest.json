@@ -1,5 +1,5 @@
 {
-  "$comment": "Read by apply.mjs. Layers run in order: copy the layer's overlay over the project, then remove its paths and package.json scripts. `shared` always runs; the mode's own layer runs after it.",
+  "$comment": "Read by apply.mjs. Layers run in order: copy the layer's overlay over the project, then remove its paths and package.json scripts. `shared` always runs; the mode's own layer runs after it. `removeWorkflowJobs` maps a workflow file to the top-level jobs deleted from it.",
   "layers": {
     "shared": {
       "remove": [
@@ -19,9 +19,14 @@
         "src/lib/faq.ts",
         "tests/pro-page.spec.ts",
         "tests/thanks-page.spec.ts",
-        "tests/whats-new-page.spec.ts"
+        "tests/whats-new-page.spec.ts",
+        ".github/workflows/README.md",
+        ".github/workflows/SETUP.md"
       ],
-      "removeScripts": ["test:checkout"]
+      "removeScripts": ["test:checkout"],
+      "removeWorkflowJobs": {
+        ".github/workflows/ci.yml": ["code-review"]
+      }
     },
     "blank": {
       "remove": [

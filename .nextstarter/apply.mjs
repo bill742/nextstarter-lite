@@ -57,6 +57,30 @@ const resolveInProject = (relPath) => {
   return absolute;
 };
 
+/**
+ * Deletes a top-level job, with the comment block above it, from a GitHub
+ * Actions workflow. Line-based so the rest of the file keeps its comments and
+ * anchors. A job that is not there is an error: the manifest has gone stale.
+ *
+ * @param workflowPath - Absolute path to the workflow file.
+ * @param job - The job's key under `jobs:`.
+ */
+const removeWorkflowJob = (workflowPath, job) => {
+  const lines = fs.readFileSync(workflowPath, "utf8").split("\n");
+  const at = lines.indexOf(`  ${job}:`);
+  if (at === -1) {
+    throw new Error(`Job "${job}" not found in ${workflowPath}`);
+  }
+  let start = at;
+  while (lines[start - 1]?.startsWith("  #")) start -= 1;
+  // The next line indented two spaces or less is the following job (or its
+  // leading comment); everything deeper, blank lines included, is this job's.
+  let end = at + 1;
+  while (end < lines.length && !/^ {0,2}\S/.test(lines[end])) end += 1;
+  lines.splice(start, end - start);
+  fs.writeFileSync(workflowPath, lines.join("\n"));
+};
+
 for (const layerName of manifest.modes[mode]) {
   const layer = manifest.layers[layerName];
 
@@ -67,6 +91,12 @@ for (const layerName of manifest.modes[mode]) {
 
   for (const relPath of layer.remove) {
     fs.rmSync(resolveInProject(relPath), { force: true, recursive: true });
+  }
+
+  for (const [file, jobs] of Object.entries(layer.removeWorkflowJobs ?? {})) {
+    for (const job of jobs) {
+      removeWorkflowJob(resolveInProject(file), job);
+    }
   }
 
   if (layer.removeScripts.length > 0) {
