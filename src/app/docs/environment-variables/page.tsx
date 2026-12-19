@@ -190,7 +190,7 @@ const EnvironmentVariables = () => (
         <Code>.github/workflows/ci.yml</Code>. The site URL is written inline
         there, so change it to your own domain. The name and description come
         from two repository variables, <Code>NEXT_PUBLIC_SITE_NAME</Code> and{" "}
-        <Code>NEXT_PUBLIC_SITE_METADESCRIPTION</Code>, which you add under{" "}
+        <Code>NEXT_PUBLIC_SITE_META_DESCRIPTION</Code>, which you add under{" "}
         <em>Settings → Secrets and variables → Actions → Variables</em>. Several
         tests check page titles against the site name, so CI fails without them.
       </p>
